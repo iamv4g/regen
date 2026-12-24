@@ -230,3 +230,18 @@ List<ProcessSignal> get stopSignals => [
   if (!Platform.isWindows) ProcessSignal.sigterm,
   ProcessSignal.sigint,
 ];
+
+/// Renames [from] over [to]. On Windows that fails while another process
+/// (an antivirus, an IDE, the analyzer) has [to] open, usually only for a
+/// moment: retried for up to 2 seconds.
+void replaceFile(String from, String to) {
+  for (var i = 0; ; i++) {
+    try {
+      File(from).renameSync(to);
+      return;
+    } on FileSystemException {
+      if (!Platform.isWindows || i == 20) rethrow;
+      sleep(const Duration(milliseconds: 100));
+    }
+  }
+}

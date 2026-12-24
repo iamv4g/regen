@@ -157,44 +157,53 @@ class Project {
     final sources = findGeneratorSources();
     final analyzerCache = RegenConfig.load(root).has(Experiment.analyzerCache);
     final stampNow = stamp(sources, analyzerCache: analyzerCache);
-    final stampFile = File(this.stampFile);
-    if (File(runnerDill).existsSync() &&
-        stampFile.existsSync() &&
-        stampFile.readAsStringSync() == stampNow) {
-      return (sw.elapsed, false, stampNow);
+    bool current() {
+      final stampFile = File(this.stampFile);
+      return File(runnerDill).existsSync() &&
+          stampFile.existsSync() &&
+          stampFile.readAsStringSync() == stampNow;
     }
+
+    if (current()) return (sw.elapsed, false, stampNow);
     Directory(workDir).createSync(recursive: true);
-    File(
-      runnerSource,
-    ).writeAsStringSync(runnerProgram(sources, analyzerCache: analyzerCache));
-    log?.call(
-      'regen: compiling generators from '
-      '${sources.map((s) => s.importUri).join(', ')}',
-    );
-    final dart = Platform.resolvedExecutable;
-    // Per process: flutter_tools can start two compilers (and so two
-    // starters) at once on a fresh project. Each compiles; the renames are
-    // atomic and the results identical.
-    final tmp = '$runnerDill.$pid.tmp';
-    final result = await Process.run(dart, [
-      'compile',
-      'kernel',
-      '--packages=$packageConfigPath',
-      runnerSource,
-      '-o',
-      tmp,
-    ]);
-    if (result.exitCode != 0) {
-      throw StateError(
-        'regen: compiling the generator runner failed:\n'
-        '${result.stdout}${result.stderr}',
+    // One compile at a time: flutter_tools can start two compilers (and so
+    // two starters) at once on a fresh project. The others wait and use the
+    // runner it built; on Windows the first one is already running it and
+    // it can't be replaced.
+    final lock = await File('$workDir/runner.lock').open(mode: FileMode.write);
+    try {
+      await lock.lock(FileLock.blockingExclusive);
+      if (current()) return (sw.elapsed, false, stampNow);
+      File(
+        runnerSource,
+      ).writeAsStringSync(runnerProgram(sources, analyzerCache: analyzerCache));
+      log?.call(
+        'regen: compiling generators from '
+        '${sources.map((s) => s.importUri).join(', ')}',
       );
+      final dart = Platform.resolvedExecutable;
+      final tmp = '$runnerDill.$pid.tmp';
+      final result = await Process.run(dart, [
+        'compile',
+        'kernel',
+        '--packages=$packageConfigPath',
+        runnerSource,
+        '-o',
+        tmp,
+      ]);
+      if (result.exitCode != 0) {
+        throw StateError(
+          'regen: compiling the generator runner failed:\n'
+          '${result.stdout}${result.stderr}',
+        );
+      }
+      replaceFile(tmp, runnerDill);
+      File('$stampFile.$pid.tmp').writeAsStringSync(stampNow);
+      replaceFile('$stampFile.$pid.tmp', stampFile);
+      return (sw.elapsed, true, stampNow);
+    } finally {
+      await lock.close();
     }
-    File(tmp).renameSync(runnerDill);
-    final stampTmp = File('${this.stampFile}.$pid.tmp')
-      ..writeAsStringSync(stampNow);
-    stampTmp.renameSync(this.stampFile);
-    return (sw.elapsed, true, stampNow);
   }
 
   /// The AOT-compiled runner if it was built from [stamp].

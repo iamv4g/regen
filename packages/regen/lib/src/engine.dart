@@ -386,7 +386,7 @@ class RegenEngine implements ResolutionHost {
       // processes (proxy, watch, IDE plugin) never read a half-written part.
       final tmp = File('$target.$pid.tmp');
       tmp.writeAsStringSync(texts[target]!, flush: true);
-      tmp.renameSync(target);
+      replaceFile(tmp.path, target);
     }
     resolver.changed(changed);
     return FileResult(path, changed, fileDiags);
@@ -406,7 +406,7 @@ class RegenEngine implements ResolutionHost {
       if (text == null || !text.startsWith(generatedHeader)) continue;
       final tmp = File('$target.$pid.tmp');
       tmp.writeAsStringSync(text, flush: true);
-      tmp.renameSync(target);
+      replaceFile(tmp.path, target);
       written.add(target);
     }
     return written;
