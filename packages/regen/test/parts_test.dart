@@ -230,6 +230,19 @@ void main() => print('\${kfgA()} \${describeA()}');
     expect(fx.engine.orphanParts(['lib']), isEmpty);
   });
 
+  test('a part checked out with CRLF line endings is current', () async {
+    final fx = await _fixture(
+      {'lib/a.dart': '$_import\npart \'a.g.dart\';\n\n@Top()\nclass A {}\n'},
+      regen: '',
+      with_: [_Top()],
+    );
+    expect(_a(await fx.generate()).written, isTrue);
+    final crlf = fx.read('lib/a.g.dart').replaceAll('\n', '\r\n');
+    fx.write('lib/a.g.dart', crlf);
+    expect(_a(await fx.generate()).written, isFalse);
+    expect(fx.read('lib/a.g.dart'), crlf);
+  });
+
   test('rewriteParts writes only regen parts, unchanged', () async {
     const foreign =
         '// GENERATED CODE - DO NOT MODIFY BY HAND\n'

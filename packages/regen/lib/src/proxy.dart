@@ -15,7 +15,7 @@ import 'package:package_config/package_config.dart';
 import 'package:path/path.dart' as p;
 
 import '../regen.dart';
-import 'config.dart' show filePathOf;
+import 'config.dart' show filePathOf, stopSignals;
 import 'engine.dart';
 import 'resolver.dart' show AnalysisContextsFactory, dartSdkDir;
 
@@ -70,7 +70,7 @@ Future<Never> runProxy(
     exit(code);
   }
 
-  for (final s in [ProcessSignal.sigterm, ProcessSignal.sigint]) {
+  for (final s in stopSignals) {
     s.watch().listen((_) {
       server.kill(s);
       server.exitCode

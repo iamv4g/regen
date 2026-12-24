@@ -351,12 +351,14 @@ class RegenEngine implements ResolutionHost {
           ? ', default_value_already_specified_in_augmentation_chain, '
                 'declaration_already_complete'
           : '';
-      texts[target] =
+      final text =
           '$generatedHeader\n'
           '// ignore_for_file: type=lint$augmentationCodes'
           '${[for (final c in output?.ignores ?? const <String>{}) ', $c'].join()}\n'
           "part of '${p.basename(path)}';\n"
           '${output?.render() ?? ''}';
+      // Code copied from a CRLF source: the part stays LF only.
+      texts[target] = text.replaceAll('\r\n', '\n');
     }
 
     final fileDiags = [for (final d in diags) _locate(path, d, lineInfo)];
@@ -368,7 +370,9 @@ class RegenEngine implements ResolutionHost {
 
     final changed = [
       for (final MapEntry(key: target, value: text) in texts.entries)
-        if (_read(File(target)) != text) target,
+        // git can check parts out with CRLF (core.autocrlf on Windows):
+        // the same text then, not a stale part.
+        if (_read(File(target))?.replaceAll('\r\n', '\n') != text) target,
     ];
     if (changed.isEmpty) return FileResult(path, const [], fileDiags);
     // Saved again while the generators ran (an editor writing in steps, a

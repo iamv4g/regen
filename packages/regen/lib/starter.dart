@@ -87,7 +87,7 @@ Future<int> _runAot(String aot, List<String> args) async {
     mode: ProcessStartMode.inheritStdio,
     environment: {'REGEN_PARENT_PID': '$pid'},
   );
-  for (final s in [ProcessSignal.sigterm, ProcessSignal.sigint]) {
+  for (final s in stopSignals) {
     s.watch().listen((_) => process.kill(s));
   }
   return process.exitCode;
@@ -108,7 +108,7 @@ Future<int> _runCompiler(List<String> args) async {
     ],
     mode: ProcessStartMode.inheritStdio,
   );
-  for (final s in [ProcessSignal.sigterm, ProcessSignal.sigint]) {
+  for (final s in stopSignals) {
     s.watch().listen((_) => process.kill(s));
   }
   return process.exitCode;

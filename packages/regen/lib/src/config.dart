@@ -223,3 +223,10 @@ class RegenConfig {
 String filePathOf(String value) => value.startsWith('file:')
     ? Uri.parse(value).toFilePath()
     : File(value).absolute.path;
+
+/// The signals that stop a process and that it can watch here: Windows
+/// supports watching SIGINT only.
+List<ProcessSignal> get stopSignals => [
+  if (!Platform.isWindows) ProcessSignal.sigterm,
+  ProcessSignal.sigint,
+];
