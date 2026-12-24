@@ -172,7 +172,10 @@ class Project {
       '${sources.map((s) => s.importUri).join(', ')}',
     );
     final dart = Platform.resolvedExecutable;
-    final tmp = '$runnerDill.tmp';
+    // Per process: flutter_tools can start two compilers (and so two
+    // starters) at once on a fresh project. Each compiles; the renames are
+    // atomic and the results identical.
+    final tmp = '$runnerDill.$pid.tmp';
     final result = await Process.run(dart, [
       'compile',
       'kernel',
@@ -188,7 +191,9 @@ class Project {
       );
     }
     File(tmp).renameSync(runnerDill);
-    stampFile.writeAsStringSync(stampNow);
+    final stampTmp = File('${this.stampFile}.$pid.tmp')
+      ..writeAsStringSync(stampNow);
+    stampTmp.renameSync(this.stampFile);
     return (sw.elapsed, true, stampNow);
   }
 
