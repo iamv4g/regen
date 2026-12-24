@@ -15,6 +15,7 @@ import 'package:package_config/package_config.dart';
 import 'package:path/path.dart' as p;
 
 import '../regen.dart';
+import 'config.dart' show filePathOf;
 import 'engine.dart';
 import 'resolver.dart' show AnalysisContextsFactory, dartSdkDir;
 
@@ -201,6 +202,8 @@ void _report(List<FileResult> results, String root) {
 
 /// Maps between file paths and the URIs flutter_tools sends (file:,
 /// package:, or a custom --filesystem-scheme).
+final _drivePath = RegExp(r'^[A-Za-z]:[\\/]');
+
 class _UriMapper {
   final PackageConfig? packages;
   final String? scheme;
@@ -231,7 +234,7 @@ class _UriMapper {
     PackageConfig? config;
     var root = Directory.current.path;
     if (packagesPath != null) {
-      final path = Uri.base.resolve(packagesPath).toFilePath();
+      final path = p.normalize(filePathOf(packagesPath));
       config = await loadPackageConfigUri(Uri.file(path));
       final dartTool = p.dirname(path);
       if (p.basename(dartTool) == '.dart_tool') root = p.dirname(dartTool);
@@ -240,6 +243,9 @@ class _UriMapper {
   }
 
   String? toPath(String text) {
+    // `D:\a\b.dart` would parse as a URI with scheme `d`.
+    if (Platform.isWindows && _drivePath.hasMatch(text))
+      return p.absolute(text);
     final uri = Uri.tryParse(text);
     if (uri == null) return null;
     if (uri.scheme == 'file') return uri.toFilePath();

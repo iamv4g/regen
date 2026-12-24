@@ -216,3 +216,10 @@ class RegenConfig {
     return s;
   }
 }
+
+/// A path flutter_tools passes (`--packages`), which is a file path, or a
+/// `file:` URI. A Windows path such as `D:\a\b` is not a URI with scheme
+/// `d`.
+String filePathOf(String value) => value.startsWith('file:')
+    ? Uri.parse(value).toFilePath()
+    : File(value).absolute.path;

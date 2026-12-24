@@ -122,7 +122,7 @@ Project? _projectFromArgs(List<String> args) {
     if (args[i] == '--packages' && i + 1 < args.length) packages = args[i + 1];
     if (args[i].startsWith('--packages=')) packages = args[i].substring(11);
     if (packages == null) continue;
-    final path = Uri.base.resolve(packages).toFilePath();
+    final path = filePathOf(packages);
     final dartTool = File(path).parent;
     if (dartTool.path.endsWith('.dart_tool')) {
       return Project(dartTool.parent.path);

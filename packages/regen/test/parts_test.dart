@@ -393,4 +393,4 @@ class _Adaptive extends TypeGenerator {
 /// The result for lib/a.dart (ann.dart, mentioning the annotation names, has
 /// one too).
 FileResult _a(List<FileResult> results) =>
-    results.singleWhere((r) => r.source.endsWith('/a.dart'));
+    results.singleWhere((r) => p.basename(r.source) == 'a.dart');

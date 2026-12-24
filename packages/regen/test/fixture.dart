@@ -69,7 +69,8 @@ class Fixture {
     return f;
   }
 
-  String path(String relative) => p.join(root, relative);
+  /// [relative] is written with `/`; the result uses the platform's separator.
+  String path(String relative) => p.normalize(p.join(root, relative));
 
   void write(String relative, String content) {
     final file = File(path(relative));
@@ -101,7 +102,7 @@ class Fixture {
     if (r.exitCode != 0) {
       throw StateError('run failed (${r.exitCode}):\n${r.stdout}\n${r.stderr}');
     }
-    return (r.stdout as String).trim();
+    return (r.stdout as String).replaceAll('\r\n', '\n').trim();
   }
 
   /// `dart analyze` errors and warnings.

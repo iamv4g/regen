@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
 import 'package:regen/regen.dart';
 import 'package:regen_examples/regen_generators.dart' show generators;
 import 'package:regen/src/engine.dart';
@@ -126,9 +127,11 @@ class B {}
 ''',
     });
     final results = {
-      for (final r in await fx.generate()) r.source.split('/').last: r,
+      for (final r in await fx.generate()) p.basename(r.source): r,
     };
-    final a = results['a.dart']!.diagnostics.map((d) => d.format(fx.root));
+    final a = results['a.dart']!.diagnostics.map(
+      (d) => _posix(d.format(fx.root)),
+    );
     expect(a, [
       'lib/a.dart:10:9: Error: [JsonCodable] Declare the type of `x`',
       'lib/a.dart:9:16: Error: [JsonCodable] NoJson has no fromJson '
@@ -222,7 +225,7 @@ int f(int x) => x;
     });
     final r = (await fx.generate()).single;
     expect(
-      r.diagnostics.single.format(fx.root),
+      _posix(r.diagnostics.single.format(fx.root)),
       startsWith('lib/m.dart:5:1: Error: [Memoize] Declare `f` without'),
     );
   });
@@ -477,3 +480,6 @@ class _SaveAgain extends TypeGenerator {
     out.addTopLevel("const aState = '$saved';");
   }
 }
+
+/// A formatted diagnostic with `/` in its path, as on Linux and macOS.
+String _posix(String formatted) => formatted.replaceAll(p.separator, '/');
