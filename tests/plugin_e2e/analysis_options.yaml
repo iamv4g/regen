@@ -1,0 +1,6 @@
+analyzer:
+  enable-experiment:
+    - augmentations
+plugins:
+  regen_plugin:
+    path: ../../packages/regen_plugin

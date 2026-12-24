@@ -1,0 +1,12 @@
+name: regen_examples
+description: >-
+  Example generators for regen: JsonCodable, Data, Memoize, EnumHelpers.
+  A reference for writing generators, and what regen's tests run.
+version: 0.0.1
+publish_to: none
+repository: https://github.com/iamv4g/regen/tree/main/packages/regen_examples
+environment:
+  sdk: ^3.14.0
+dependencies:
+  regen:
+    path: ../regen

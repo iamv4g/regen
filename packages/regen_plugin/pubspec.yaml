@@ -1,0 +1,10 @@
+name: regen_plugin
+description: Analyzer plugin for regen. Regenerates generator output from the editor's content and shows generator diagnostics in the IDE.
+version: 0.0.1
+publish_to: none
+repository: https://github.com/iamv4g/regen/tree/main/packages/regen_plugin
+environment:
+  sdk: ^3.14.0
+dependencies:
+  analysis_server_plugin: ^0.3.23
+  analyzer: ^14.4.0

@@ -1,0 +1,14 @@
+name: json_conformance
+publish_to: none
+environment:
+  sdk: ^3.14.0
+dependencies:
+  regen_examples:
+    path: ../../packages/regen_examples
+dev_dependencies:
+  regen:
+    path: ../../packages/regen
+  test: ^1.25.0
+
+regen:
+  experiments: [augmentations]

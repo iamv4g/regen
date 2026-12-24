@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.3
+
+      - name: regen
+        working-directory: packages/regen
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+          dart test
+
+      - name: regen_examples
+        working-directory: packages/regen_examples
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+
+      - name: regen_plugin
+        working-directory: packages/regen_plugin
+        run: |
+          dart pub get
+          dart analyze --fatal-infos
+
+      - name: json_conformance
+        working-directory: tests/json_conformance
+        run: |
+          dart pub get
+          dart run regen generate --check
+          dart test --enable-experiment=augmentations
+
+      - name: plugin_e2e
+        working-directory: tests/plugin_e2e
+        run: |
+          dart pub get
+          python3 lsp_e2e.py "$(which dart)"

@@ -1,0 +1,15 @@
+name: regen
+description: Code generation from annotations, as you type, without build_runner.
+version: 0.0.1
+publish_to: none
+repository: https://github.com/iamv4g/regen/tree/main/packages/regen
+environment:
+  sdk: ^3.14.0
+dependencies:
+  analyzer: ^14.0.0
+  package_config: ^2.1.0
+  path: ^1.9.0
+dev_dependencies:
+  regen_examples:
+    path: ../regen_examples
+  test: ^1.34.0
