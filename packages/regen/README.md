@@ -432,6 +432,9 @@ written against this API only.
   emits new top-level declarations (`addTopLevel`) produces plain Dart that
   needs no experiment flag; a build_runner generator built on the analyzer
   can be run that way.
+- An annotation is found by its name as written: the last identifier of
+  `@JsonCodable()` or `@j.JsonCodable()`. Files that mention no annotation
+  name are not parsed.
 - With `annotationLibrary` set, an annotation of the same name from another
   library is ignored. A direct import of that library is accepted without
   analysis; anything else is resolved to check.
@@ -456,6 +459,24 @@ Add the package to `pubspec.yaml` and nothing else. regen finds every
 `lib/regen_generators.dart` through the project's package_config, plus an
 app-local `tool/regen_generators.dart`. It compiles them into one runner in
 `.dart_tool/regen/` and recompiles it when a generator package changes.
+
+Only the generators import regen. An annotation is a plain Dart class, and
+`annotationLibrary` names the library that declares it: a package of your
+own, or an existing one whose annotations your generators read. A library
+that wants regen has two layouts:
+
+- **One package** (like [regen_examples](../regen_examples)): the
+  annotations in a library that imports nothing, the generators next to
+  it, and `regen` as a dependency. Apps add one dependency. regen and the
+  analyzer are then among the app's dependencies, though app code only
+  imports the annotations, so none of it is compiled into the app.
+- **Two packages**, like `json_annotation` and `json_serializable`:
+  `foo_annotations` with no dependencies, and `foo_regen` with the
+  generators, depending on `regen` and `foo_annotations`. Apps put
+  `foo_annotations` in `dependencies` and `foo_regen` in
+  `dev_dependencies`. `dart run regen` still finds regen through
+  `foo_regen`, and the app's runtime dependencies are only
+  `foo_annotations`.
 
 ## How it runs
 
@@ -538,6 +559,10 @@ starter). The generation itself takes 10ms for 500 classes.
   generator sees the source as written plus resolved elements, but not what
   other generators add in the same run. So one generator can't introspect
   members that another generator generates.
+- Annotations are matched by name before anything is resolved, so one
+  written through a constant is not seen: after
+  `const json = JsonCodable();`, `@json` applies no generator. Write
+  `@JsonCodable()` (or with an import prefix).
 - Completing an `external` declaration makes the analyzer report
   `declaration_already_complete`. The CFE accepts it, and generated parts
   ignore it.
