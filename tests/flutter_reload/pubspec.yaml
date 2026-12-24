@@ -1,0 +1,19 @@
+name: flutter_reload
+description: Hot reload through regen's compiler starter, on the flutter-tester device.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  regen_examples:
+    path: ../../packages/regen_examples
+
+dev_dependencies:
+  regen:
+    path: ../../packages/regen
+
+regen:
+  experiments: [augmentations, compiler_starter]

@@ -2,17 +2,27 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  test:
-    runs-on: ubuntu-latest
+  dart:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: 3.14.3
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
 
       - name: regen
         working-directory: packages/regen
@@ -44,4 +54,26 @@ jobs:
         working-directory: tests/plugin_e2e
         run: |
           dart pub get
-          python3 lsp_e2e.py "$(which dart)"
+          python lsp_e2e.py
+
+  flutter:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+
+      - name: flutter_reload
+        working-directory: tests/flutter_reload
+        run: |
+          flutter pub get
+          python tool/reload_test.py

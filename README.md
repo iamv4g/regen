@@ -29,6 +29,7 @@ in the spirit of source_gen; they are not Dart macros. regen needs Dart
 | [`packages/regen_examples`](packages/regen_examples) | example generators: `@JsonCodable`, `@Data`, `@Memoize`, `@EnumHelpers` |
 | [`tests/json_conformance`](tests/json_conformance) | the Dart team's `package:json` test suite, run on the example generators |
 | [`tests/plugin_e2e`](tests/plugin_e2e) | drives `dart language-server` with the plugin |
+| [`tests/flutter_reload`](tests/flutter_reload) | `flutter run` through regen's starter on the flutter-tester device, with hot reloads |
 
 regen is experimental (0.0.1) and not on pub.dev yet; depend on it from
 git (see [Setup](packages/regen#setup)).
@@ -39,7 +40,8 @@ git (see [Setup](packages/regen#setup)).
 cd packages/regen && dart pub get && dart test
 cd tests/json_conformance && dart pub get && dart run regen generate --check \
   && dart test --enable-experiment=augmentations
-cd tests/plugin_e2e && dart pub get && python3 lsp_e2e.py "$(which dart)"
+cd tests/plugin_e2e && dart pub get && python3 lsp_e2e.py
+cd tests/flutter_reload && flutter pub get && python3 tool/reload_test.py
 ```
 
 ## License

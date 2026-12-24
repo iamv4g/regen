@@ -5,11 +5,11 @@ the buffer and publishes generator diagnostics; then changes it on disk only.
 Nothing from `regen init` is used: the plugin starts regen's runner
 from the package itself.
 
-usage: HOME=<isolated> PUB_CACHE=... lsp_e2e.py <dart>
+usage: HOME=<isolated> PUB_CACHE=... lsp_e2e.py [dart]
 """
-import json, os, pathlib, subprocess, sys, threading, time, queue
+import json, os, pathlib, shutil, subprocess, sys, threading, time, queue
 
-dart = sys.argv[1]
+dart = (sys.argv[1] if len(sys.argv) > 1 else None) or shutil.which('dart')
 root = pathlib.Path.cwd()
 a = root / 'lib/a.dart'
 part = root / 'lib/a.g.dart'
